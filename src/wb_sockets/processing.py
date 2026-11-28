@@ -52,7 +52,7 @@ async def is_continuous(curr_msg, buffer:deque) -> bool:
     logger.error(f"Continuity check failed")
     return False
 
-async def ws_processing(order_book, buffer, match_found: asyncio.Event, snapshot_timestamp: list, stop_fetching_verification_snapshot: asyncio.Event):
+async def ws_processing(order_book, buffer, match_found: asyncio.Event, snapshot_timestamp: list, stop_fetching_verification_snapshot: asyncio.Event, stale_snapshot: asyncio.Event):
     logger.info('Processing has started')
     # Infinite processing function
     num_processed_msg = 0
@@ -99,6 +99,7 @@ async def ws_processing(order_book, buffer, match_found: asyncio.Event, snapshot
                     logger.debug ('Verification snapshot is not suitable, will need to get a new one')
                     snapshot_timestamp[0]=None
                     stop_fetching_verification_snapshot.clear()
+                    stale_snapshot.set()
   
             logger.debug(f'We processed {num_processed_msg} messages')
             await asyncio.sleep(0.1)
