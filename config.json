@@ -1,10 +1,16 @@
 {
   "binance": {
     "uri": "wss://stream.binance.com:9443/ws/btcusdt@depth",
-    "api": "0.0.0.0",
-    "stram_params": "0.0.0.0"
+    "api": "https://api.binance.com/api/v3/depth?symbol=BTCUSDT&limit="
   },
   "order_book": {
-    "depth": "localhost"
+    "initial_snapshot_depth": 100,
+    "verification_depth":10 
+  },
+    "timeout_sec": {
+    "order_book_snapshot_fetch": 10,
+    "order_book_message_stream_sync":5,
+    "order_book_verification":10
   }
 }
+

@@ -10,19 +10,23 @@ async def initialise_order_book_stream(websocket,
                                        match_found: asyncio.Event, 
                                        verification_snapshot_timestamp: list, 
                                        stop_fetching_verification_snapshots: asyncio.Event,
-                                       stale_snapshot: asyncio.Event):
+                                       stale_snapshot: asyncio.Event,
+                                       timeout_sec_order_book_snapshot_fetch: int,
+                                       timeout_sec_order_book_message_stream_sync: int,
+                                       order_book_initial_snapshot_depth: int,
+                                       binance_api: str):
     buffer = deque([])
     ws_ingestion_task = asyncio.create_task(ws_ingestion(websocket, buffer))
 
     try:
-        snapshot = await asyncio.wait_for(fetch_order_book_snapshot(buffer), timeout=10)
+        snapshot = await asyncio.wait_for(fetch_order_book_snapshot(buffer, order_book_initial_snapshot_depth, binance_api), timeout=timeout_sec_order_book_snapshot_fetch)
         logger.info('Suitable order book fetched, saving it now....')
     except asyncio.TimeoutError:
         logger.error('No suitable order book fetched, can\'t proceed')
         raise  
 
     try:
-        await asyncio.wait_for(find_matching_message(snapshot["lastUpdateId"], buffer), timeout = 5)  
+        await asyncio.wait_for(find_matching_message(snapshot["lastUpdateId"], buffer), timeout = timeout_sec_order_book_message_stream_sync)  
         logger.info(' Matching message is found. Starting processing') 
     except asyncio.TimeoutError:
         logger.error('No suitable Websocket stream message fetched, can\'t proceed')

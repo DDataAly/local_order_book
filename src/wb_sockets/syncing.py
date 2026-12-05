@@ -30,7 +30,7 @@ async def get_first_depth_update_id(buffer: deque[str]) -> int:
             logger.debug(f'Skipping non-depthUpdate message: {parsed}')
         await asyncio.sleep(0.01)
 
-async def get_order_book(order_book_depth) -> dict:
+async def get_order_book(order_book_depth, binance_api) -> dict:
     """
     Sends a request to get a copy of the order book from Binance REST API using aiohttp.ClientSession()
     to avoid blocking the event loop. This allows ws_ingestion to run simultaneously with this function.
@@ -40,7 +40,7 @@ async def get_order_book(order_book_depth) -> dict:
     """
     async with aiohttp.ClientSession() as session:
         try:
-            async with session.get(f'https://api.binance.com/api/v3/depth?symbol=BTCUSDT&limit={order_book_depth}') as response:
+            async with session.get(f'{binance_api}{order_book_depth}') as response:
                 response.raise_for_status()
                 snapshot = await response.json()
         except aiohttp.ContentTypeError as e:
@@ -71,7 +71,7 @@ def validate_snapshot(snapshot: dict) -> bool:
     return True
 
 
-async def fetch_order_book_snapshot(buffer) -> dict:
+async def fetch_order_book_snapshot(buffer, order_book_initial_snapshot_depth, binance_api) -> dict:
     """
     Validates that the snapshot is of expected format and not stale by checking it overlaps with the stream.
 
@@ -90,7 +90,7 @@ async def fetch_order_book_snapshot(buffer) -> dict:
     while True:
         await asyncio.sleep (0.1)
         try:
-            snapshot = await get_order_book(100)
+            snapshot = await get_order_book(order_book_initial_snapshot_depth, binance_api)
             if validate_snapshot(snapshot): 
                 order_book_last_update_id = snapshot["lastUpdateId"]
                 first_received_message_id = await get_first_depth_update_id(buffer)
