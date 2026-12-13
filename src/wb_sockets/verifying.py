@@ -12,12 +12,7 @@ async def run_comparison (verification_snapshot: dict,
     verification_order_book.ob_bids, verification_order_book.ob_asks = await verification_order_book.extract_order_book_bids_asks(verification_snapshot)
 
     await order_book.prepare_local_copy_for_validation(order_book_depth)
-    print(f'This is the snapshot:{verification_order_book.ob_bids}')
-    print(f'This is our book: {order_book.ob_bids}')
     if order_book.ob_bids == verification_order_book.ob_bids: 
-        print('bids match')
-        print(f'This is the snapshot:{verification_order_book.ob_asks}')
-        print(f'This is our book: {order_book.ob_asks}')
         if order_book.ob_asks == verification_order_book.ob_asks:
             logger.debug('Local order book was compared with the fresh copy - and they match!')
             return True 
@@ -33,7 +28,6 @@ async def run_verification(match_found: asyncio.Event,
                            binance_api: str):
     logger.info('Verification stage started')
     while not stop_fetching_verification_snapshots.is_set():
-        print('OUTER LOOP IS RUNNING')
 
         verification_snapshot = await get_order_book(order_book_verification_depth,binance_api)
         if not validate_snapshot(verification_snapshot):
@@ -43,7 +37,6 @@ async def run_verification(match_found: asyncio.Event,
         await asyncio.sleep(0.1)
 
         while stop_fetching_verification_snapshots.is_set() and not match_found.is_set():
-            print('INNER LOOP IS RUNNING')
             match_task = asyncio.create_task(match_found.wait())
             stale_snapshot_task = asyncio.create_task(stale_snapshot.wait())
             await asyncio.wait([match_task, stale_snapshot_task], return_when = asyncio.FIRST_COMPLETED)
