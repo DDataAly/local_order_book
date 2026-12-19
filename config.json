@@ -11,6 +11,9 @@
     "order_book_snapshot_fetch": 10,
     "order_book_message_stream_sync":5,
     "order_book_verification":10
+  },
+   "snapshot_dir": {
+     "max_num_of_run_records": 3
   }
 }
 
